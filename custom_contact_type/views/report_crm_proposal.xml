@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_crm_proposal" model="report.paperformat">
+        <field name="name">CRM Proposal Format</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">5</field>
+        <field name="margin_bottom">5</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="action_report_crm_proposal" model="ir.actions.report">
+        <field name="name">Customer Proposal</field>
+        <field name="model">crm.proposal.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_contact_type.report_crm_proposal_document</field>
+        <field name="report_file">custom_contact_type.report_crm_proposal_document</field>
+        <field name="binding_model_id" ref="model_crm_proposal_wizard"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_crm_proposal"/>
+    </record>
+
+    <template id="report_crm_proposal_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="lines_per_page" t-value="18"/>
+                <t t-set="all_lines" t-value="o.selected_line_ids"/>
+                <t t-set="total_lines" t-value="len(all_lines)"/>
+                <t t-set="total_pages" t-value="(total_lines + lines_per_page - 1) // lines_per_page"/>
+                
+                <t t-foreach="range(total_pages)" t-as="page_num">
+                    <div class="article o_report_layout_clean" t-att-style="'page-break-before: ' + ('always' if page_num > 0 else 'avoid')">
+                        <style>
+                            @page {
+                                size: A4;
+                                margin: 0;
+                            }
+                            
+                            body {
+                                font-family: Arial, sans-serif;
+                                font-size: 18px;
+                            }
+                            
+                            .page-wrapper {
+                                min-height: 297mm;
+                                height: 297mm;
+                                position: relative;
+                                padding: 5mm 10mm 85mm 10mm;
+                                box-sizing: border-box;
+                            }
+
+                            .content-area {
+                                min-height: calc(297mm - 90mm);
+                            }
+
+                            .footer-area {
+                                position: absolute;
+                                bottom: -55mm;
+                                left: 10mm;
+                                right: 10mm;
+                                width: calc(100% - 20mm);
+                            }
+                            
+                            .company-header {
+                                width: 100%;
+                                margin-bottom: 15px;
+                                overflow: hidden;
+                            }
+                            .company-logo { 
+                                float: left; 
+                                width: 450px; 
+                            }
+                            .company-logo img { 
+                                width: 100%; 
+                                height: auto; 
+                            }
+                            .quotation-title {
+                                float: right;
+                                font-size: 32px;
+                                font-weight: bold;
+                                margin-top: 10px;
+                                color: #E31E24;
+                            }
+                            .clearfix { 
+                                clear: both; 
+                            }
+                            .info-section {
+                                width: 100%;
+                                margin-bottom: 15px;
+                                overflow: hidden;
+                            }
+                            .customer-info { 
+                                width: 55%; 
+                                float: left; 
+                            }
+                            .customer-info-title {
+                                font-size: 16px;
+                                font-weight: bold;
+                                margin-bottom: 8px;
+                                color: #E31E24;
+                            }
+                            .customer-info div {
+                                margin-bottom: 3px;
+                                font-size: 16px;
+                                line-height: 1.5;
+                            }
+                            .car-details { 
+                                margin-top: 10px; 
+                            }
+                            .car-details div { 
+                                margin-bottom: 3px; 
+                                font-size: 16px; 
+                            }
+                            .quotation-details {
+                                float: right;
+                                width: 40%;
+                                text-align: right;
+                                margin-top: 180px;
+                            }
+                            .quotation-details div { 
+                                margin-bottom: 5px; 
+                                font-size: 16px; 
+                            }
+                            .items-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-top: 15px;
+                                margin-bottom: 15px;
+                                font-size: 15px;
+                            }
+                            .items-table thead {
+                                background-color: #E31E24;
+                                color: white;
+                            }
+                            .items-table th {
+                                padding: 8px 6px;
+                                text-align: center;
+                                font-weight: bold;
+                                border: 1px solid #E31E24;
+                            }
+                            .items-table tbody tr:nth-child(odd) { 
+                                background-color: #F5F5F5; 
+                            }
+                            .items-table tbody tr:nth-child(even) { 
+                                background-color: #E8E8E8; 
+                            }
+                            .items-table td {
+                                padding: 6px;
+                                text-align: center;
+                                border: 1px solid #ccc;
+                            }
+                            .items-table td.text-left { 
+                                text-align: left; 
+                            }
+                            .totals {
+                                text-align: right;
+                                margin-top: 15px;
+                                margin-bottom: 15px;
+                            }
+                            .totals .total-line {
+                                margin-bottom: 8px;
+                                font-size: 15px;
+                            }
+                            .totals .total-label {
+                                font-weight: bold;
+                                margin-right: 15px;
+                            }
+                            .totals .total-amount {
+                                display: inline-block;
+                                min-width: 140px;
+                                text-align: right;
+                            }
+                            .grand-total-box {
+                                background-color: #E31E24;
+                                color: white;
+                                padding: 10px 18px;
+                                display: inline-block;
+                                font-weight: bold;
+                                font-size: 16px;
+                                margin-top: 8px;
+                            }
+                            .footer-contact {
+                                width: 100%;
+                                background-color: #E31E24;
+                                color: white;
+                                padding: 12px;
+                                text-align: center;
+                                font-size: 14px;
+                            }
+                            .footer-contact table { 
+                                width: 100%; 
+                                color: white; 
+                            }
+                            .footer-contact td { 
+                                padding: 4px; 
+                            }
+                            .footer-logos {
+                                width: 100%;
+                                margin-top: 15px;
+                                text-align: center;
+                            }
+                            .footer-logos img {
+                                width: 100%;
+                                max-width: 900px;
+                            }
+                            .page-number {
+                                text-align: center;
+                                font-size: 12px;
+                                color: #666;
+                                margin-top: 8px;
+                            }
+                        </style>
+
+                        <div class="page-wrapper">
+                            <div class="company-header">
+                                <div class="company-logo">
+                                    <img src="/custom_contact_type/static/img/header.png" alt="Company Logo"/>
+                                </div>
+                                <div class="quotation-title" t-if="page_num == 0">
+                                    Quotation
+                                </div>
+                                <div class="clearfix"></div>
+                            </div>
+
+                            <div class="content-area" t-if="page_num == 0">
+                                <div class="info-section">
+                                    <div class="customer-info">
+                                        <div class="customer-info-title">QUOTATION TO:</div>
+                                        <div><strong>Name: </strong><t t-esc="o.customer_name or ''"/></div>
+                                        <div><strong>Phone: </strong><t t-esc="o.customer_phone or ''"/></div>
+                                        <div><strong>Address: </strong><t t-esc="o.customer_address or ''"/></div>
+                                        <t t-if="o.show_car_details and (o.show_car_brand_column or o.show_car_model_column or o.show_chassis_column)">
+                                            <div class="car-details">
+                                                <div t-if="o.show_car_brand_column"><strong>Brand: </strong><t t-esc="o.car_brand_name or ''"/></div>
+                                                <div t-if="o.show_car_model_column"><strong>Car Model: </strong><t t-esc="o.car_model_name or ''"/></div>
+                                                <div t-if="o.show_chassis_column"><strong>Chassis: </strong><t t-esc="o.car_chassis or ''"/></div>
+                                            </div>
+                                        </t>
+                                    </div>
+                                    <div class="quotation-details">
+                                        <div><strong>Quotation Date: </strong><t t-esc="o.invoice_date.strftime('%d/%m/%Y')"/></div>
+                                        <div><strong>Quotation N°: </strong><t t-esc="o.quotation_number"/></div>
+                                    </div>
+                                    <div class="clearfix"></div>
+                                </div>
+
+                                <table class="items-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 5%;">No</th>
+                                            <th style="width: 40%;">Description of Items</th>
+                                            <th t-if="o.show_reference_column" style="width: 20%;">Part No</th>
+                                            <th style="width: 10%;">Qty</th>
+                                            <th style="width: 15%;">Unit Price</th>
+                                            <th style="width: 15%;">Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-set="start_index" t-value="page_num * lines_per_page"/>
+                                        <t t-set="end_index" t-value="min((page_num + 1) * lines_per_page, total_lines)"/>
+                                        <t t-set="page_lines" t-value="all_lines[start_index:end_index]"/>
+
+                                        <t t-foreach="page_lines" t-as="line">
+                                            <t t-set="line_num" t-value="start_index + line_index + 1"/>
+                                            <tr>
+                                                <td style="width: 5%;"><t t-esc="line_num"/></td>
+                                                <td style="width: 40%;" class="text-left"><t t-esc="(line.epc or 'N/A').upper()"/></td>
+                                                <td t-if="o.show_reference_column" style="width: 20%;">
+                                                    <t t-esc="line.reference or ''"/>
+                                                </td>
+                                                <td style="width: 10%;"><t t-esc="'{:,.2f}'.format(line.quantity).replace(',', ' ')"/></td>
+                                                <td style="width: 15%; white-space: nowrap;"><t t-esc="'{:,.2f}'.format(line.price).replace(',', ' ')"/></td>
+                                                <td style="width: 15%; white-space: nowrap;"><t t-esc="'{:,.2f}'.format(line.price * line.quantity).replace(',', ' ')"/></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="content-area" t-else="">
+                                <table class="items-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 5%;">No</th>
+                                            <th style="width: 40%;">Description of Items</th>
+                                            <th t-if="o.show_reference_column" style="width: 20%;">Part No</th>
+                                            <th style="width: 10%;">Qty</th>
+                                            <th style="width: 15%;">Unit Price</th>
+                                            <th style="width: 15%;">Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-set="start_index" t-value="page_num * lines_per_page"/>
+                                        <t t-set="end_index" t-value="min((page_num + 1) * lines_per_page, total_lines)"/>
+                                        <t t-set="page_lines" t-value="all_lines[start_index:end_index]"/>
+
+                                        <t t-foreach="page_lines" t-as="line">
+                                            <t t-set="line_num" t-value="start_index + line_index + 1"/>
+                                            <tr>
+                                                <td style="width: 5%;"><t t-esc="line_num"/></td>
+                                                <td style="width: 40%;" class="text-left"><t t-esc="(line.epc or 'N/A').upper()"/></td>
+                                                <td t-if="o.show_reference_column" style="width: 20%;">
+                                                    <t t-esc="line.reference or ''"/>
+                                                </td>
+                                                <td style="width: 10%;"><t t-esc="'{:,.2f}'.format(line.quantity).replace(',', ' ')"/></td>
+                                                <td style="width: 15%;"><t t-esc="'{:,.2f}'.format(line.price).replace(',', ' ')"/></td>
+                                                <td style="width: 15%;"><t t-esc="'{:,.2f}'.format(line.price * line.quantity).replace(',', ' ')"/></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="footer-area">
+                                <t t-set="start_index" t-value="page_num * lines_per_page"/>
+                                <t t-set="end_index" t-value="min((page_num + 1) * lines_per_page, total_lines)"/>
+                                <t t-set="page_lines" t-value="all_lines[start_index:end_index]"/>
+                                <t t-set="page_total" t-value="sum(line.price * line.quantity for line in page_lines)"/>
+                                <t t-set="grand_total" t-value="sum(line.price * line.quantity for line in all_lines)"/>
+
+                                <div class="totals" t-if="page_num == 0">
+                                    <div class="total-line">
+                                        <span class="total-label">Total:</span>
+                                        <span class="total-amount" style="white-space: nowrap;">
+                                            <t t-esc="'{:,.2f}'.format(page_total).replace(',', ' ')"/> AED
+                                        </span>
+                                    </div>
+
+                                    <t t-if="page_num == total_pages - 1">
+                                        <div class="total-line">
+                                            <span class="grand-total-box">
+                                                Grand Total: <span style="white-space: nowrap;"><t t-esc="'{:,.2f}'.format(grand_total).replace(',', ' ')"/> AED</span>
+                                            </span>
+                                        </div>
+                                    </t>
+                                </div>
+
+                                <div class="totals" t-elif="page_num == total_pages - 1">
+                                    <div class="total-line">
+                                        <span class="total-label">Total:</span>
+                                        <span class="total-amount" style="white-space: nowrap;">
+                                            <t t-esc="'{:,.2f}'.format(page_total).replace(',', ' ')"/> AED
+                                        </span>
+                                    </div>
+
+                                    <div class="total-line">
+                                        <span class="grand-total-box">
+                                            Grand Total: <span style="white-space: nowrap;"><t t-esc="'{:,.2f}'.format(grand_total).replace(',', ' ')"/> AED</span>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="footer-contact">
+                                    <table>
+                                        <tr>
+                                            <td style="text-align: left; width: 30%;"><strong>+971 488 679 08</strong></td>
+                                            <td style="text-align: center; width: 40%;">
+                                                <strong>Shop 17, Al Asmawi Commercial Building 1,</strong><br/>
+                                                <strong>Ras Al Khour Industrial Area 2, Dubai, UAE</strong>
+                                            </td>
+                                            <td style="text-align: right; width: 30%;"><strong>sales@samdo.ae</strong></td>
+                                        </tr>
+                                    </table>
+                                </div>
+
+                                <div class="footer-logos">
+                                    <img src="/custom_contact_type/static/img/Logos.png" alt="Brand Logos"/>
+                                </div>
+
+                                <div class="page-number">
+                                    Page <t t-esc="page_num + 1"/> of <t t-esc="total_pages"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

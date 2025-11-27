@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_invoice_management_list" model="ir.ui.view">
+        <field name="name">invoice.management.list</field>
+        <field name="model">invoice.management</field>
+        <field name="arch" type="xml">
+            <list string="Invoice Management">
+                <field name="name" string="Quotation Number"/>
+                <field name="customer_name" string="Customer Name"/>
+                <field name="mobile"/>
+                <field name="country_id"/>
+                <field name="quotation_date"/>
+                <field name="total_price"/>
+                <button name="action_preview_proposal" type="object" string="Preview" class="btn-primary"/>
+                <button name="action_download_proposal" type="object" string="Download" class="btn-secondary"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_invoice_management_search" model="ir.ui.view">
+        <field name="name">invoice.management.search</field>
+        <field name="model">invoice.management</field>
+        <field name="arch" type="xml">
+            <search string="Search Invoices">
+                <field name="name"/>
+                <field name="customer_name"/>
+                <field name="mobile"/>
+                <field name="country_id"/>
+                <field name="car_brand_name"/>
+                <field name="car_model_name"/>
+                <field name="car_chassis"/>
+                <field name="quotation_date"/>
+                <separator/>
+                <filter string="Today" name="today" domain="[('quotation_date', '>=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter string="This Week" name="this_week" domain="[('quotation_date', '>=', context_today().strftime('%Y-%m-%d 00:00:00') - datetime.timedelta(days=7))]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Customer" name="group_customer" context="{'group_by': 'customer_name'}"/>
+                    <filter string="Country" name="group_country" context="{'group_by': 'country_id'}"/>
+                    <filter string="Quotation Date" name="group_date" context="{'group_by': 'quotation_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Form View for Address Details -->
+    <record id="view_invoice_management_address_form" model="ir.ui.view">
+        <field name="name">invoice.management.address.form</field>
+        <field name="model">invoice.management</field>
+        <field name="arch" type="xml">
+            <form string="Address Details">
+                <group>
+                    <group>
+                        <field name="customer_name" readonly="1"/>
+                        <field name="street" readonly="1"/>
+                        <field name="street2" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="city" readonly="1"/>
+                        <field name="state_id" readonly="1"/>
+                        <field name="zip" readonly="1"/>
+                        <field name="country_id" readonly="1"/>
+                    </group>
+                </group>
+                <footer>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Form View for Car Details -->
+    <record id="view_invoice_management_car_form" model="ir.ui.view">
+        <field name="name">invoice.management.car.form</field>
+        <field name="model">invoice.management</field>
+        <field name="arch" type="xml">
+            <form string="Car Details">
+                <group>
+                    <group>
+                        <field name="car_brand_name" readonly="1"/>
+                        <field name="car_model_name" readonly="1"/>
+                        <field name="car_chassis" readonly="1"/>
+                    </group>
+                </group>
+                <footer>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Main Form View -->
+    <record id="view_invoice_management_form" model="ir.ui.view">
+        <field name="name">invoice.management.form</field>
+        <field name="model">invoice.management</field>
+        <field name="arch" type="xml">
+            <form string="Invoice Management">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="customer_name"/>
+                            <field name="mobile"/>
+                            <field name="quotation_date"/>
+                        </group>
+                        <group>
+                            <field name="total_price"/>
+                            <button name="action_show_address_details" type="object" string="Address Details" class="btn-info"/>
+                            <button name="action_show_car_details" type="object" string="Car Details" class="btn-info"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="customer_address" nolabel="1" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action for Invoice Management -->
+    <record id="action_invoice_management" model="ir.actions.act_window">
+        <field name="name">Invoice Management</field>
+        <field name="res_model">invoice.management</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_invoice_management_list"/>
+        <field name="search_view_id" ref="view_invoice_management_search"/>
+        <field name="context">{'search_default_today': 1}</field>
+    </record>
+
+    <menuitem
+        id="menu_invoice_list_names_root"
+        name="Invoice Management"
+        parent="crm.crm_menu_root"
+        sequence="99"/>
+    
+    <menuitem id="menu_invoice_management" 
+              name="Invoice Management" 
+              parent="menu_invoice_list_names_root" 
+              action="action_invoice_management" 
+              sequence="10"/>
+</odoo>
